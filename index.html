@@ -37,6 +37,13 @@
         <p id="burstMessage">愿你被爱包围，愿你笑容常在。</p>
         <p class="burst-sign" id="burstSignature">makeby 爱你的曲奇 (๑˃ᴗ˂)ﻭ</p>
       </div>
+      <div class="memory-preview" id="memoryPreview" aria-hidden="true">
+        <p class="memory-title">我们的浪漫回忆正在缓缓展开...</p>
+        <div class="memory-canvas" id="memoryCanvas"></div>
+        <button class="confirm-enter-btn" id="confirmEnterBtn" type="button" disabled>
+          回忆加载中...
+        </button>
+      </div>
       <audio id="introMusic" preload="auto"></audio>
     </section>
 
@@ -116,12 +123,12 @@
       </section>
 
       <section class="card reveal" id="summarySection">
-        <h2>最近恋爱的总结</h2>
+        <h2>一些想说的话</h2>
         <ul class="summary-list" id="summaryList"></ul>
       </section>
 
       <section class="card reveal" id="dialogueSection">
-        <h2>曾经的一段对话</h2>
+        <h2>去年关于生日的讨论</h2>
         <div class="chat" id="chatContainer"></div>
       </section>
 
@@ -150,6 +157,11 @@
         <option value="music.mp3">默认音乐</option>
         <option value="birthday-classic.mp3">经典儿童生日快乐歌</option>
       </select>
+    </div>
+
+    <div class="image-lightbox" id="imageLightbox" aria-hidden="true">
+      <button class="lightbox-close" id="lightboxCloseBtn" type="button" aria-label="关闭预览">×</button>
+      <img id="lightboxImage" alt="放大预览" />
     </div>
 
     <script src="data.js"></script>

@@ -22,28 +22,28 @@ const pageData = {
     burstTitle: "生日快乐",
     burstMessage: "愿你被爱包围，愿你笑容常在。",
     burstSignature: "makeby 爱你的曲奇 (๑˃ᴗ˂)ﻭ",
-    musicSrc: "music.mp3",
+    musicSrc: "BGM/music.mp3",
     musicOptions: [
       {
         label: "默认音乐",
-        src: "music.mp3"
+        src: "BGM/music.mp3"
       },
       {
         label: "经典儿童生日快乐歌",
-        src: "birthday-classic.mp3"
+        src: "BGM/birthday-classic.mp3"
       },
       {
         label: "海底捞 BGM",
-        src: "haidilao.mp3"
+        src: "BGM/haidilao.mp3"
       }
     ]
   },
   heroSubtitle:
     "谢谢你出现在我的生活里，温柔了我的日常，也点亮了我的生活。",
   summary: [
-    "我们从最开始的小心翼翼，走到了现在的默契与安心。",
-    "再忙的时候，只要看到你的消息，我的一天都会变得柔软。",
-    "我们一起经历了普通却珍贵的日子，也一起把平凡过成了浪漫。",
+    "一路走来，少不了你的包容与理解，谢谢可爱的汉堡姐姐~",
+    "你已经很厉害啦，坚持下去，不要焦虑，我们一起努力变得更好！",
+    "未来，我会先紧紧的抱着你，不论何事。",
     "你让我更懂得爱与责任，也让我更期待每一个和你有关的明天。"
   ],
   dialogue: [
@@ -74,19 +74,60 @@ const pageData = {
   ],
   images: [
     {
-      src: "",
-      alt: "请替换为你们第一张合照",
-      note: "在 data.js 的 images[0].src 填入图片链接"
+      src: "image/1.png",
+      alt: "我们的回忆 1"
     },
     {
-      src: "",
-      alt: "请替换为你们最喜欢的一张照片",
-      note: "在 data.js 的 images[1].src 填入图片链接"
+      src: "image/2.png",
+      alt: "我们的回忆 2"
     },
     {
-      src: "",
-      alt: "请替换为生日主题照片",
-      note: "在 data.js 的 images[2].src 填入图片链接"
+      src: "image/3.png",
+      alt: "我们的回忆 3"
+    },
+    {
+      src: "image/4.png",
+      alt: "我们的回忆 4"
+    },
+    {
+      src: "image/5.png",
+      alt: "我们的回忆 5"
+    },
+    {
+      src: "image/6.png",
+      alt: "我们的回忆 6"
+    },
+    {
+      src: "image/7.png",
+      alt: "我们的回忆 7"
+    },
+    {
+      src: "image/8.png",
+      alt: "我们的回忆 8"
+    },
+    {
+      src: "image/9.png",
+      alt: "我们的回忆 9"
+    },
+    {
+      src: "image/10.png",
+      alt: "我们的回忆 10"
+    },
+    {
+      src: "image/11.png",
+      alt: "我们的回忆 11"
+    },
+    {
+      src: "image/12.png",
+      alt: "我们的回忆 12"
+    },
+    {
+      src: "image/13.png",
+      alt: "我们的回忆 13"
+    },
+    {
+      src: "image/14.png",
+      alt: "我们的回忆 14"
     }
   ],
   finalMessage:

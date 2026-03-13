@@ -1,4 +1,5 @@
 const profileAvatar = document.getElementById("profileAvatar");
+const profileSection = document.getElementById("profileSection");
 const profileName = document.getElementById("profileName");
 const profileBio = document.getElementById("profileBio");
 const introLayer = document.getElementById("introLayer");
@@ -9,12 +10,18 @@ const mainContent = document.getElementById("mainContent");
 const burstTitle = document.getElementById("burstTitle");
 const burstMessage = document.getElementById("burstMessage");
 const burstSignature = document.getElementById("burstSignature");
+const memoryPreview = document.getElementById("memoryPreview");
+const memoryCanvas = document.getElementById("memoryCanvas");
+const confirmEnterBtn = document.getElementById("confirmEnterBtn");
 const sakuraLeft = document.getElementById("sakuraLeft");
 const sakuraRight = document.getElementById("sakuraRight");
 const introMusic = document.getElementById("introMusic");
 const musicControlBtn = document.getElementById("musicControlBtn");
 const musicControlText = document.getElementById("musicControlText");
 const musicTrackSelect = document.getElementById("musicTrackSelect");
+const imageLightbox = document.getElementById("imageLightbox");
+const lightboxImage = document.getElementById("lightboxImage");
+const lightboxCloseBtn = document.getElementById("lightboxCloseBtn");
 const achievementList = document.getElementById("achievementList");
 const monthLabels = document.getElementById("monthLabels");
 const heatmap = document.getElementById("heatmap");
@@ -32,6 +39,8 @@ const slides = document.getElementById("slides");
 const dots = document.getElementById("dots");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
+let memoryTimer;
+const enableMemoryPreview = !(pageData.intro && pageData.intro.enableMemoryPreview === false);
 
 function getMusicOptions() {
   if (pageData.intro && Array.isArray(pageData.intro.musicOptions) && pageData.intro.musicOptions.length) {
@@ -60,6 +69,8 @@ function startIntroSequence() {
   if (!introLayer || !openLetterBtn || !envelopeWrap || !birthdayBurst || !mainContent) {
     return;
   }
+
+  document.body.classList.add("intro-active");
 
   if (pageData.intro) {
     if (burstTitle) burstTitle.textContent = pageData.intro.burstTitle || "生日快乐";
@@ -93,14 +104,202 @@ function startIntroSequence() {
     setTimeout(() => {
       envelopeWrap.style.opacity = "0";
       birthdayBurst.classList.add("show");
-    }, 700);
 
-    setTimeout(() => {
-      introLayer.classList.add("hidden");
-      mainContent.classList.remove("content-locked");
-      mainContent.classList.add("content-unlocked");
-    }, 2300);
+      if (enableMemoryPreview) {
+        startMemoryPreview();
+      } else {
+        setTimeout(enterMainPage, 1300);
+      }
+    }, 700);
   });
+
+  if (confirmEnterBtn) {
+    confirmEnterBtn.addEventListener("click", enterMainPage);
+  }
+}
+
+function enterMainPage() {
+  if (memoryTimer) clearInterval(memoryTimer);
+  closeImageLightbox();
+
+  if (envelopeWrap) {
+    envelopeWrap.style.opacity = "";
+  }
+
+  if (memoryPreview) {
+    memoryPreview.classList.remove("show");
+  }
+  if (memoryCanvas) {
+    memoryCanvas.innerHTML = "";
+  }
+  if (confirmEnterBtn) {
+    confirmEnterBtn.disabled = true;
+    confirmEnterBtn.textContent = "回忆加载中...";
+  }
+
+  if (birthdayBurst) {
+    birthdayBurst.classList.remove("dimmed");
+    birthdayBurst.classList.remove("show");
+  }
+
+  introLayer.classList.add("hidden");
+  window.setTimeout(() => {
+    if (introLayer && introLayer.parentNode) {
+      introLayer.parentNode.removeChild(introLayer);
+    }
+  }, 520);
+
+  document.body.classList.remove("intro-active");
+
+  mainContent.classList.remove("content-locked");
+  mainContent.classList.add("content-unlocked");
+  mainContent.style.opacity = "";
+  mainContent.style.transform = "";
+  mainContent.style.pointerEvents = "";
+
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+}
+
+function shuffle(items) {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function getMemoryItems() {
+  const realImages = pageData.images.filter((item) => item.src).map((item) => ({ ...item, type: "image" }));
+
+  if (realImages.length > 0) {
+    return realImages.slice(0, 14);
+  }
+
+  return [
+    { type: "placeholder", text: "把第一张合照放进 images[0]，这里就会显示真实回忆" },
+    { type: "placeholder", text: "再补一张最喜欢的照片，浪漫会更完整" },
+    { type: "placeholder", text: "最后放一张生日主题照，仪式感直接拉满" }
+  ];
+}
+
+function buildMemorySlots(count) {
+  // Build a fixed collage that reads "21": left side forms "2", right side forms "1".
+  const layout = [
+    { left: 11, top: 10, width: 138, rot: -8, shiftX: -50 },
+    { left: 21, top: 9, width: 140, rot: -4, shiftX: -50 },
+    { left: 31, top: 10, width: 138, rot: 8, shiftX: -50 },
+    { left: 31, top: 23, width: 140, rot: 6, shiftX: -50 },
+    { left: 23, top: 36, width: 142, rot: -3, shiftX: -50 },
+    { left: 15, top: 50, width: 140, rot: -7, shiftX: -50 },
+    { left: 21, top: 66, width: 138, rot: -4, shiftX: -50 },
+    { left: 30, top: 66, width: 138, rot: 6, shiftX: -50 },
+    { left: 70, top: 10, width: 150, rot: -6, shiftX: 50 },
+    { left: 78, top: 10, width: 150, rot: 6, shiftX: 50 },
+    { left: 74, top: 26, width: 155, rot: 0, shiftX: 50 },
+    { left: 74, top: 42, width: 155, rot: 0, shiftX: 50 },
+    { left: 74, top: 58, width: 155, rot: 0, shiftX: 50 },
+    { left: 74, top: 74, width: 155, rot: 0, shiftX: 50 }
+  ];
+
+  return layout.slice(0, count);
+}
+
+function createMemoryCard(item, index, slot) {
+  const card = item.type === "image" ? document.createElement("img") : document.createElement("div");
+  card.className = "memory-photo";
+
+  if (item.type === "image") {
+    card.src = item.src;
+    card.alt = item.alt || "浪漫回忆";
+    card.dataset.previewSrc = item.src;
+  } else {
+    card.classList.add("placeholder");
+    card.textContent = item.text;
+  }
+
+  card.style.left = `${slot.left}%`;
+  card.style.top = `${slot.top}%`;
+  card.style.width = `${slot.width}px`;
+  card.style.setProperty("--base-z", String(index + 1));
+  card.style.setProperty("--rot", `${slot.rot}deg`);
+  const shiftX = slot.shiftX || 0;
+  card.style.setProperty("--shift-x", `${shiftX}px`);
+  return card;
+}
+
+function openImageLightbox(src, alt = "放大预览") {
+  if (!imageLightbox || !lightboxImage || !src) return;
+  lightboxImage.src = src;
+  lightboxImage.alt = alt;
+  imageLightbox.classList.add("show");
+  imageLightbox.setAttribute("aria-hidden", "false");
+}
+
+function closeImageLightbox() {
+  if (!imageLightbox || !lightboxImage) return;
+  imageLightbox.classList.remove("show");
+  imageLightbox.setAttribute("aria-hidden", "true");
+  lightboxImage.removeAttribute("src");
+}
+
+function setupImageLightbox() {
+  if (memoryCanvas) {
+    memoryCanvas.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      const src = target.dataset.previewSrc || target.src;
+      openImageLightbox(src, target.alt || "回忆图片");
+    });
+  }
+
+  if (lightboxCloseBtn) {
+    lightboxCloseBtn.addEventListener("click", closeImageLightbox);
+  }
+
+  if (imageLightbox) {
+    imageLightbox.addEventListener("click", (event) => {
+      if (event.target === imageLightbox) {
+        closeImageLightbox();
+      }
+    });
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      closeImageLightbox();
+    }
+  });
+}
+
+function startMemoryPreview() {
+  if (!memoryPreview || !memoryCanvas || !confirmEnterBtn) {
+    setTimeout(enterMainPage, 1800);
+    return;
+  }
+
+  birthdayBurst.classList.add("dimmed");
+  memoryPreview.classList.add("show");
+  memoryCanvas.innerHTML = "";
+  confirmEnterBtn.disabled = true;
+  confirmEnterBtn.textContent = "回忆加载中...";
+
+  const items = getMemoryItems();
+  const slots = buildMemorySlots(items.length);
+  let index = 0;
+
+  if (memoryTimer) clearInterval(memoryTimer);
+  memoryTimer = setInterval(() => {
+    const card = createMemoryCard(items[index], index, slots[index]);
+    memoryCanvas.appendChild(card);
+    index += 1;
+
+    if (index >= items.length) {
+      clearInterval(memoryTimer);
+      confirmEnterBtn.disabled = false;
+      confirmEnterBtn.textContent = "确认进入主网页";
+    }
+  }, 1100);
 }
 
 function updateMusicControlState() {
@@ -335,7 +534,6 @@ function startCountdown() {
 }
 
 let current = 0;
-let timer;
 
 function updateSlider(index) {
   const total = pageData.images.length;
@@ -347,39 +545,23 @@ function updateSlider(index) {
   });
 }
 
-function startAutoPlay() {
-  stopAutoPlay();
-  timer = setInterval(() => {
-    updateSlider(current + 1);
-  }, 3200);
-}
-
-function stopAutoPlay() {
-  if (timer) {
-    clearInterval(timer);
-  }
-}
-
 prevBtn.addEventListener("click", () => {
   updateSlider(current - 1);
-  startAutoPlay();
 });
 
 nextBtn.addEventListener("click", () => {
   updateSlider(current + 1);
-  startAutoPlay();
 });
 
 [...dots.children].forEach((dot, i) => {
   dot.addEventListener("click", () => {
     updateSlider(i);
-    startAutoPlay();
   });
 });
 
 updateSlider(0);
-startAutoPlay();
 drawHeatmap();
 startCountdown();
 startIntroSequence();
 setupMusicControl();
+setupImageLightbox();
