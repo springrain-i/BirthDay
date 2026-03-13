@@ -1,6 +1,20 @@
 const profileAvatar = document.getElementById("profileAvatar");
 const profileName = document.getElementById("profileName");
 const profileBio = document.getElementById("profileBio");
+const introLayer = document.getElementById("introLayer");
+const envelopeWrap = document.getElementById("envelopeWrap");
+const openLetterBtn = document.getElementById("openLetterBtn");
+const birthdayBurst = document.getElementById("birthdayBurst");
+const mainContent = document.getElementById("mainContent");
+const burstTitle = document.getElementById("burstTitle");
+const burstMessage = document.getElementById("burstMessage");
+const burstSignature = document.getElementById("burstSignature");
+const sakuraLeft = document.getElementById("sakuraLeft");
+const sakuraRight = document.getElementById("sakuraRight");
+const introMusic = document.getElementById("introMusic");
+const musicControlBtn = document.getElementById("musicControlBtn");
+const musicControlText = document.getElementById("musicControlText");
+const musicTrackSelect = document.getElementById("musicTrackSelect");
 const achievementList = document.getElementById("achievementList");
 const monthLabels = document.getElementById("monthLabels");
 const heatmap = document.getElementById("heatmap");
@@ -18,6 +32,158 @@ const slides = document.getElementById("slides");
 const dots = document.getElementById("dots");
 const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
+
+function getMusicOptions() {
+  if (pageData.intro && Array.isArray(pageData.intro.musicOptions) && pageData.intro.musicOptions.length) {
+    return pageData.intro.musicOptions;
+  }
+  return [{ label: "默认音乐", src: (pageData.intro && pageData.intro.musicSrc) || "music.mp3" }];
+}
+
+function setMusicTrack(src, keepPlaying = false) {
+  if (!introMusic || !src) return;
+
+  const wasPlaying = keepPlaying || !introMusic.paused;
+  introMusic.src = src;
+
+  if (wasPlaying) {
+    introMusic.currentTime = 0;
+    introMusic.play().catch(() => {
+      updateMusicControlState();
+    });
+  }
+
+  updateMusicControlState();
+}
+
+function startIntroSequence() {
+  if (!introLayer || !openLetterBtn || !envelopeWrap || !birthdayBurst || !mainContent) {
+    return;
+  }
+
+  if (pageData.intro) {
+    if (burstTitle) burstTitle.textContent = pageData.intro.burstTitle || "生日快乐";
+    if (burstMessage) burstMessage.textContent = pageData.intro.burstMessage || "愿你被爱包围，愿你笑容常在。";
+    if (burstSignature) {
+      burstSignature.textContent = pageData.intro.burstSignature || "makeby 爱你的曲奇 (๑˃ᴗ˂)ﻭ";
+    }
+    if (introMusic) {
+      introMusic.loop = true;
+      introMusic.volume = 0.72;
+      if (!introMusic.src) {
+        setMusicTrack(pageData.intro.musicSrc || "music.mp3", false);
+      }
+    }
+  }
+
+  buildSakuraParticles(sakuraLeft, 18);
+  buildSakuraParticles(sakuraRight, 18);
+
+  openLetterBtn.addEventListener("click", () => {
+    openLetterBtn.disabled = true;
+
+    if (introMusic && introMusic.src) {
+      introMusic.play().catch(() => {
+        // Ignore blocked playback; user can still continue without audio.
+      });
+    }
+
+    envelopeWrap.querySelector(".envelope").classList.add("opened");
+
+    setTimeout(() => {
+      envelopeWrap.style.opacity = "0";
+      birthdayBurst.classList.add("show");
+    }, 700);
+
+    setTimeout(() => {
+      introLayer.classList.add("hidden");
+      mainContent.classList.remove("content-locked");
+      mainContent.classList.add("content-unlocked");
+    }, 2300);
+  });
+}
+
+function updateMusicControlState() {
+  if (!musicControlBtn || !musicControlText || !introMusic) return;
+
+  if (!introMusic.src) {
+    musicControlText.textContent = "音乐: 未设置";
+    musicControlBtn.classList.remove("playing");
+    return;
+  }
+
+  if (introMusic.paused) {
+    musicControlText.textContent = "音乐: 已暂停";
+    musicControlBtn.classList.remove("playing");
+  } else {
+    musicControlText.textContent = "音乐: 播放中";
+    musicControlBtn.classList.add("playing");
+  }
+}
+
+function setupMusicControl() {
+  if (!musicControlBtn || !introMusic) return;
+
+  const options = getMusicOptions();
+  if (musicTrackSelect) {
+    musicTrackSelect.innerHTML = "";
+    options.forEach((opt) => {
+      const option = document.createElement("option");
+      option.value = opt.src;
+      option.textContent = opt.label;
+      musicTrackSelect.appendChild(option);
+    });
+  }
+
+  const defaultSrc = (pageData.intro && pageData.intro.musicSrc) || options[0].src;
+  setMusicTrack(defaultSrc, false);
+
+  if (musicTrackSelect) {
+    musicTrackSelect.value = defaultSrc;
+  }
+
+  updateMusicControlState();
+
+  musicControlBtn.addEventListener("click", () => {
+    if (!introMusic.src) {
+      updateMusicControlState();
+      return;
+    }
+
+    if (introMusic.paused) {
+      introMusic.play().catch(() => {
+        updateMusicControlState();
+      });
+    } else {
+      introMusic.pause();
+    }
+  });
+
+  introMusic.addEventListener("play", updateMusicControlState);
+  introMusic.addEventListener("pause", updateMusicControlState);
+  introMusic.addEventListener("ended", updateMusicControlState);
+
+  if (musicTrackSelect) {
+    musicTrackSelect.addEventListener("change", (event) => {
+      const nextSrc = event.target.value;
+      setMusicTrack(nextSrc, !introMusic.paused);
+    });
+  }
+}
+
+function buildSakuraParticles(container, count) {
+  if (!container) return;
+
+  for (let i = 0; i < count; i += 1) {
+    const petal = document.createElement("span");
+    petal.className = "petal";
+    petal.style.left = `${Math.random() * 100}%`;
+    petal.style.animationDelay = `${Math.random() * 2.8}s`;
+    petal.style.animationDuration = `${4.2 + Math.random() * 4.2}s`;
+    petal.style.transform = `scale(${0.7 + Math.random() * 0.7})`;
+    container.appendChild(petal);
+  }
+}
 
 profileName.textContent = pageData.profile.name;
 profileBio.textContent = pageData.profile.bio;
@@ -215,3 +381,5 @@ updateSlider(0);
 startAutoPlay();
 drawHeatmap();
 startCountdown();
+startIntroSequence();
+setupMusicControl();

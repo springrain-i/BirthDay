@@ -48,6 +48,197 @@ body {
   animation-delay: 2s;
 }
 
+.intro-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 229, 216, 0.9), transparent 45%),
+    radial-gradient(circle at 75% 30%, rgba(255, 214, 223, 0.88), transparent 42%),
+    #f8eee8;
+  transition: opacity 500ms ease, visibility 500ms ease;
+}
+
+.intro-layer.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.envelope-wrap {
+  text-align: center;
+}
+
+.envelope {
+  position: relative;
+  width: min(360px, 82vw);
+  height: 220px;
+  margin: 0 auto 18px;
+  filter: drop-shadow(0 14px 20px rgba(88, 53, 53, 0.2));
+}
+
+.envelope::before,
+.envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+}
+
+.envelope::before {
+  background: linear-gradient(160deg, #ffd5c7, #f9c9d1 58%, #f2b8c5);
+}
+
+.envelope::after {
+  background: linear-gradient(180deg, transparent 48%, rgba(250, 178, 193, 0.5));
+}
+
+.envelope-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  clip-path: polygon(0 0, 50% 64%, 100% 0);
+  background: linear-gradient(180deg, #ffb5c5, #f59ab0);
+  transform-origin: top;
+  transition: transform 650ms ease;
+}
+
+.envelope.opened .envelope-flap {
+  transform: rotateX(180deg);
+}
+
+.envelope-paper {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 12%;
+  height: 64%;
+  border-radius: 10px;
+  background: #fffaf5;
+  border: 1px solid #efdfcc;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  transition: transform 650ms ease;
+}
+
+.envelope.opened .envelope-paper {
+  transform: translateY(-20px);
+}
+
+.envelope-paper p {
+  margin: 0;
+  color: #815353;
+  font-size: 1rem;
+  letter-spacing: 0.02em;
+}
+
+.open-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 24px;
+  background: linear-gradient(120deg, #d45e74, #b94e64);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.96rem;
+  cursor: pointer;
+  box-shadow: 0 10px 16px rgba(173, 79, 97, 0.3);
+}
+
+.open-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.birthday-burst {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 6px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.92);
+  pointer-events: none;
+}
+
+.birthday-burst.show {
+  animation: burstIn 1.2s ease forwards;
+}
+
+.birthday-burst h2 {
+  margin: 0;
+  font-family: "Great Vibes", cursive;
+  font-size: clamp(2.4rem, 11vw, 5.4rem);
+  color: #a64a5a;
+}
+
+.birthday-burst p {
+  margin: 0;
+  color: #7d5858;
+}
+
+.burst-sign {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid rgba(166, 74, 90, 0.22);
+  color: #9a3f52;
+  font-weight: 700;
+}
+
+.sakura-side {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(180px, 24vw);
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sakura-left {
+  left: 0;
+}
+
+.sakura-right {
+  right: 0;
+}
+
+.petal {
+  position: absolute;
+  top: -14%;
+  width: 12px;
+  height: 18px;
+  border-radius: 14px 14px 14px 2px;
+  opacity: 0;
+  background: linear-gradient(150deg, #ffeef4, #f7bfd2);
+  box-shadow: 0 0 8px rgba(255, 170, 197, 0.45);
+}
+
+.sakura-left .petal {
+  animation: sakuraFallLeft linear infinite;
+}
+
+.sakura-right .petal {
+  animation: sakuraFallRight linear infinite;
+}
+
+.content-locked {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+.content-unlocked {
+  animation: contentIn 800ms ease forwards;
+}
+
 @keyframes float {
   0%,
   100% {
@@ -55,6 +246,57 @@ body {
   }
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@keyframes burstIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes contentIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+}
+
+@keyframes sakuraFallLeft {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10%, 0) rotate(0deg) scale(0.85);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(50px, 120vh, 0) rotate(320deg) scale(1);
+  }
+}
+
+@keyframes sakuraFallRight {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10%, 0) rotate(0deg) scale(0.85);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50px, 120vh, 0) rotate(-320deg) scale(1);
   }
 }
 
@@ -224,6 +466,13 @@ h2 {
   gap: 6px;
   color: #7f5c5c;
   font-size: 0.78rem;
+}
+
+.workhard-note {
+  margin: 10px 0 0;
+  text-align: right;
+  color: #2e7d3b;
+  font-weight: 700;
 }
 
 .countdown-card {
@@ -400,6 +649,55 @@ h2 {
   background: #b35667;
 }
 
+.music-control-panel {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+}
+
+.music-control {
+  border: 1px solid rgba(166, 74, 90, 0.3);
+  border-radius: 999px;
+  background: rgba(255, 252, 250, 0.92);
+  color: #7f4b4b;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 18px rgba(93, 58, 58, 0.18);
+}
+
+.music-control.playing {
+  color: #b03f58;
+  border-color: rgba(176, 63, 88, 0.45);
+}
+
+.music-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: linear-gradient(140deg, #ffd8de, #ffc9d2);
+  font-size: 0.78rem;
+}
+
+.music-select {
+  border: 1px solid rgba(166, 74, 90, 0.24);
+  border-radius: 999px;
+  background: rgba(255, 252, 250, 0.92);
+  color: #7f4b4b;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  font-family: inherit;
+}
+
 .final-note p {
   margin: 0;
   line-height: 1.9;
@@ -482,5 +780,19 @@ h2 {
 
   .countdown-grid {
     grid-template-columns: repeat(2, minmax(90px, 1fr));
+  }
+
+  .envelope {
+    height: 200px;
+  }
+
+  .music-control-panel {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .music-control {
+    padding: 8px 12px;
+    font-size: 0.8rem;
   }
 }

@@ -20,7 +20,27 @@
     <div class="bg-glow bg-glow-left"></div>
     <div class="bg-glow bg-glow-right"></div>
 
-    <main class="container">
+    <section class="intro-layer" id="introLayer">
+      <div class="sakura-side sakura-left" id="sakuraLeft"></div>
+      <div class="sakura-side sakura-right" id="sakuraRight"></div>
+      <div class="envelope-wrap" id="envelopeWrap">
+        <div class="envelope">
+          <div class="envelope-flap"></div>
+          <div class="envelope-paper">
+            <p>给夏子涵的一封生日信</p>
+          </div>
+        </div>
+        <button class="open-btn" id="openLetterBtn" type="button">查收</button>
+      </div>
+      <div class="birthday-burst" id="birthdayBurst" aria-hidden="true">
+        <h2 id="burstTitle">生日快乐</h2>
+        <p id="burstMessage">愿你被爱包围，愿你笑容常在。</p>
+        <p class="burst-sign" id="burstSignature">makeby 爱你的曲奇 (๑˃ᴗ˂)ﻭ</p>
+      </div>
+      <audio id="introMusic" preload="auto"></audio>
+    </section>
+
+    <main class="container content-locked" id="mainContent">
       <section class="card profile-card reveal" id="profileSection">
         <div class="profile-left">
           <img
@@ -36,14 +56,14 @@
           </div>
         </div>
         <div class="profile-right">
-          <h2>她的成就</h2>
+          <h2>你的成就</h2>
           <ul class="achievement-list" id="achievementList"></ul>
         </div>
       </section>
 
       <section class="card reveal" id="workhardSection">
         <div class="workhard-head">
-          <h2>她的 Work Hard 程度</h2>
+          <h2>你的 Work Hard 程度</h2>
           <p id="workhardPeriod"></p>
         </div>
         <div class="heatmap-scroll">
@@ -63,6 +83,7 @@
           <i class="cell level-4"></i>
           <span>More</span>
         </div>
+        <p class="workhard-note">总结: xzh 很努力 (ง •̀_•́)ง</p>
       </section>
 
       <section class="card reveal countdown-card" id="countdownSection">
@@ -100,7 +121,7 @@
       </section>
 
       <section class="card reveal" id="dialogueSection">
-        <h2>一段生日快乐的对话</h2>
+        <h2>曾经的一段对话</h2>
         <div class="chat" id="chatContainer"></div>
       </section>
 
@@ -119,6 +140,17 @@
         <p id="finalMessage"></p>
       </section>
     </main>
+
+    <div class="music-control-panel">
+      <button class="music-control" id="musicControlBtn" type="button" aria-label="控制背景音乐">
+        <span class="music-icon" id="musicIcon">♫</span>
+        <span id="musicControlText">音乐: 未播放</span>
+      </button>
+      <select class="music-select" id="musicTrackSelect" aria-label="切换背景音乐">
+        <option value="music.mp3">默认音乐</option>
+        <option value="birthday-classic.mp3">经典儿童生日快乐歌</option>
+      </select>
+    </div>
 
     <script src="data.js"></script>
     <script src="script.js"></script>
