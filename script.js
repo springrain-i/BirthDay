@@ -143,11 +143,6 @@ function enterMainPage() {
   }
 
   introLayer.classList.add("hidden");
-  window.setTimeout(() => {
-    if (introLayer && introLayer.parentNode) {
-      introLayer.parentNode.removeChild(introLayer);
-    }
-  }, 520);
 
   document.body.classList.remove("intro-active");
 
@@ -250,6 +245,15 @@ function setupImageLightbox() {
       if (!(target instanceof HTMLImageElement)) return;
       const src = target.dataset.previewSrc || target.src;
       openImageLightbox(src, target.alt || "回忆图片");
+    });
+  }
+
+  if (slides) {
+    slides.addEventListener("click", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLImageElement)) return;
+      if (!target.classList.contains("slide")) return;
+      openImageLightbox(target.currentSrc || target.src, target.alt || "浪漫回忆");
     });
   }
 
@@ -534,6 +538,8 @@ function startCountdown() {
 }
 
 let current = 0;
+let sliderTimer;
+const sliderIntervalMs = 3200;
 
 function updateSlider(index) {
   const total = pageData.images.length;
@@ -545,21 +551,50 @@ function updateSlider(index) {
   });
 }
 
+function stopSliderAutoplay() {
+  if (!sliderTimer) return;
+  clearInterval(sliderTimer);
+  sliderTimer = null;
+}
+
+function startSliderAutoplay() {
+  if (!slides || pageData.images.length <= 1 || sliderTimer) return;
+  sliderTimer = setInterval(() => {
+    updateSlider(current + 1);
+  }, sliderIntervalMs);
+}
+
+function resetSliderAutoplay() {
+  stopSliderAutoplay();
+  startSliderAutoplay();
+}
+
 prevBtn.addEventListener("click", () => {
   updateSlider(current - 1);
+  resetSliderAutoplay();
 });
 
 nextBtn.addEventListener("click", () => {
   updateSlider(current + 1);
+  resetSliderAutoplay();
 });
 
 [...dots.children].forEach((dot, i) => {
   dot.addEventListener("click", () => {
     updateSlider(i);
+    resetSliderAutoplay();
   });
 });
 
+if (slides) {
+  slides.addEventListener("mouseenter", stopSliderAutoplay);
+  slides.addEventListener("mouseleave", startSliderAutoplay);
+  slides.addEventListener("touchstart", stopSliderAutoplay, { passive: true });
+  slides.addEventListener("touchend", startSliderAutoplay, { passive: true });
+}
+
 updateSlider(0);
+startSliderAutoplay();
 drawHeatmap();
 startCountdown();
 startIntroSequence();

@@ -701,7 +701,10 @@ h2 {
 .slide {
   min-width: 100%;
   aspect-ratio: 16 / 10;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  background: #fff8fb;
+  cursor: zoom-in;
 }
 
 .slide-placeholder {
